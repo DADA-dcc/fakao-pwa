@@ -14,10 +14,18 @@
   var MAX_SELECT = 10; // 海报最多展示题数，避免过长
 
   var SAMPLE = [
-    { id: 9001, subject: '民法', title: '甲将名画借乙展览，乙擅自以自己名义卖给不知情的丙并交付，丙又赠与丁并交付。下列哪些说法正确？', answer: 'ABC', myAnswer: 'AB' },
-    { id: 9002, subject: '刑法', title: '关于正当防卫与紧急避险的界限，下列哪一说法是正确的？', answer: 'D', myAnswer: 'B' },
-    { id: 9003, subject: '法理学', title: '关于法律解释方法的位阶与立法解释、司法解释权限，下列说法错误的是？', answer: 'C', myAnswer: 'A' },
-    { id: 9004, subject: '民诉法', title: '关于举证责任倒置的情形，下列哪一选项符合现行规定？', answer: 'B', myAnswer: 'C' }
+    { id: 9001, subject: '民法', title: '甲将名画借乙展览，乙擅自以自己名义卖给不知情的丙并交付，丙又赠与丁并交付。下列哪些说法正确？', answer: 'ABC', myAnswer: 'AB',
+      options: { A: '乙的行为构成无权处分', B: '丙依善意取得制度取得该画所有权', C: '丁因受赠取得该画所有权', D: '甲只能向乙主张违约责任' },
+      analysis: '乙擅自处分属无权处分；丙善意、支付合理对价、已交付，构成善意取得；丁自丙处受赠亦取得所有权。故 ABC 正确。' },
+    { id: 9002, subject: '刑法', title: '关于正当防卫与紧急避险的界限，下列哪一说法是正确的？', answer: 'D', myAnswer: 'B',
+      options: { A: '正当防卫只能针对不法侵害人本人', B: '紧急避险损害的是第三人的合法权益', C: '避险超过必要限度一律不负刑事责任', D: '为避免本人危险而损害他人财产，符合条件可成立紧急避险' },
+      analysis: '紧急避险损害第三人法益，正当防卫针对不法侵害人；避险过当应负刑责但应减免。正确项为 D。' },
+    { id: 9003, subject: '法理学', title: '关于法律解释方法的位阶与立法解释、司法解释权限，下列说法错误的是？', answer: 'C', myAnswer: 'A',
+      options: { A: '各种法律解释方法之间存在固定位阶', B: '立法解释只能由最高人民法院作出', C: '需进一步明确界限的可由全国人大常委会作出立法解释', D: '司法解释无需报备案' },
+      analysis: '解释方法之间不存在固定位阶；立法解释属全国人大常委会职权。错误项为 C。' },
+    { id: 9004, subject: '民诉法', title: '关于举证责任倒置的情形，下列哪一选项符合现行规定？', answer: 'B', myAnswer: 'C',
+      options: { A: '环境污染案件由原告就免责事由举证', B: '高度危险作业致害由加害方就免责事由举证', C: '医疗损害一律由患者就过错举证', D: '饲养动物致害一律由受害人举证' },
+      analysis: '高度危险作业、环境污染等属举证责任倒置，由加害方就免责事由举证。正确项为 B。' }
   ];
 
   var els = {}, sel = {}, usingSample = false, filterSubject = 'ALL', curList = [];
@@ -43,6 +51,16 @@
     if (typeof o === 'object') return Object.keys(o).sort().map(function (k) { return k + '.' + o[k]; }).join('  ');
     return '';
   }
+  function optEntries(q) {
+    var o = q && q.options; if (!o) return [];
+    if (Array.isArray(o)) return o.map(function (x, i) { return { key: String.fromCharCode(65 + i), text: (typeof x === 'string' ? x : (x && x.text) || '') }; });
+    if (typeof o === 'object') return Object.keys(o).sort().map(function (k) { return { key: k, text: String(o[k] == null ? '' : o[k]) }; });
+    return [];
+  }
+  function getReasons() {
+    try { if (typeof wrongReasons !== 'undefined' && wrongReasons && typeof wrongReasons === 'object') return wrongReasons; } catch (e) {}
+    try { return JSON.parse(localStorage.getItem('fakao_wrong_reasons_v1') || '{}'); } catch (e) { return {}; }
+  }
 
   function collectReal() {
     var ids = wrongIds(); var pm = progressMap(); var bk = bank(); var map = {};
@@ -52,7 +70,7 @@
       var q = map[String(id)];
       if (!q) return;
       var rec = pm[id] || {};
-      list.push({ id: id, subject: q.subject || '未分类', title: q.title || '', answer: ansStr(q.answer), myAnswer: ansStr(rec.userAnswer) });
+      list.push({ id: id, subject: q.subject || '未分类', title: q.title || '', answer: ansStr(q.answer), myAnswer: ansStr(rec.userAnswer), opt: optEntries(q), analysis: q.analysis || '' });
     });
     return { list: list, missing: ids.length - list.length, bankLoaded: bk.length > 0, rawCount: ids.length };
   }
@@ -152,11 +170,14 @@
 
   function current() {
     if (usingSample) {
-      var n = SAMPLE.map(function (q, i) { return { __k: 's' + i, id: q.id, subject: q.subject, title: q.title, answer: q.answer, myAnswer: q.myAnswer }; });
+      var n = SAMPLE.map(function (q, i) {
+        var opt = q.options ? Object.keys(q.options).sort().map(function (k) { return { key: k, text: String(q.options[k]) }; }) : [];
+        return { __k: 's' + i, id: q.id, subject: q.subject, title: q.title, answer: q.answer, myAnswer: q.myAnswer, opt: opt, analysis: q.analysis || '' };
+      });
       return { normalized: n, missing: 0, bankLoaded: true, rawCount: SAMPLE.length, sample: true };
     }
     var r = collectReal();
-    var n = r.list.map(function (q, i) { return { __k: 'r' + i, id: q.id, subject: q.subject, title: q.title, answer: q.answer, myAnswer: q.myAnswer }; });
+    var n = r.list.map(function (q, i) { return { __k: 'r' + i, id: q.id, subject: q.subject, title: q.title, answer: q.answer, myAnswer: q.myAnswer, opt: q.opt || [], analysis: q.analysis || '' }; });
     return { normalized: n, missing: r.missing, bankLoaded: r.bankLoaded, rawCount: r.rawCount, sample: false };
   }
 
@@ -243,19 +264,42 @@
     if (line && lines.length < maxLines) lines.push(line);
     return lines;
   }
+  function clipText(ctx, s, maxW) {
+    s = String(s == null ? '' : s);
+    if (ctx.measureText(s).width <= maxW) return s;
+    var ell = '…', out = s;
+    while (out.length > 1 && ctx.measureText(out + ell).width > maxW) out = out.slice(0, -1);
+    return out + ell;
+  }
   function generate() {
     var data = current();
     var picked = data.normalized.filter(function (q) { return sel[q.__k]; }).slice(0, MAX_SELECT);
     if (picked.length === 0) { alert('请先勾选至少 1 道错题'); return; }
-    var W = 720, padX = 48, per = 118;
-    var H = 176 + picked.length * per + 132;
-    var scale = 2, cv = els.canvas;
-    cv.width = W * scale; cv.height = H * scale;
+    var W = 720, padX = 48, scale = 2, contentW = W - padX * 2 - 40;
+    var mcv = document.createElement('canvas'), mctx = mcv.getContext('2d');
+    // 1) 先量高（含题干/选项/解析摘录/答案）
+    var layouts = picked.map(function (q) {
+      mctx.font = '400 17px "PingFang SC","Microsoft YaHei",sans-serif';
+      var titleLines = wrapLines(mctx, q.title || '（无题干）', contentW, 2);
+      var cs = (q.answer || '').split(''), ms = (q.myAnswer || '').split('');
+      mctx.font = '400 14px "PingFang SC","Microsoft YaHei",sans-serif';
+      var opts = (q.opt || []).slice(0, 5).map(function (o) {
+        var color = cs.indexOf(o.key) >= 0 ? '#34d399' : (ms.indexOf(o.key) >= 0 ? '#fb7185' : 'rgba(233,224,205,0.82)');
+        return { text: clipText(mctx, o.key + '. ' + o.text, contentW), color: color };
+      });
+      var analysisLines = [];
+      if (q.analysis) { mctx.font = '400 13px "PingFang SC","Microsoft YaHei",sans-serif'; analysisLines = wrapLines(mctx, '解析：' + String(q.analysis).replace(/\s+/g, ' ').slice(0, 90), contentW, 2); }
+      var h = 24 + titleLines.length * 24 + opts.length * 22 + (analysisLines.length ? (6 + analysisLines.length * 20) : 0) + 8 + 24 + 20;
+      return { titleLines: titleLines, opts: opts, analysisLines: analysisLines, h: h };
+    });
+    var bodyH = layouts.reduce(function (s, l) { return s + l.h + 14; }, 0);
+    var H = 176 + bodyH + 132;
+    var cv = els.canvas; cv.width = W * scale; cv.height = H * scale;
     var ctx = cv.getContext('2d'); ctx.setTransform(scale, 0, 0, scale, 0, 0);
     // 背景
     var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1420'); g.addColorStop(0.55, '#12233b'); g.addColorStop(1, '#0a1420');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var rg = ctx.createRadialGradient(W * 0.8, 90, 0, W * 0.8, 90, 360); rg.addColorStop(0, 'rgba(201,155,60,0.26)'); rg.addColorStop(1, 'rgba(201,155,60,0)');
+    var rg = ctx.createRadialGradient(W * 0.82, 90, 0, W * 0.82, 90, 380); rg.addColorStop(0, 'rgba(201,155,60,0.24)'); rg.addColorStop(1, 'rgba(201,155,60,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(201,155,60,0.5)'; ctx.lineWidth = 2; rr(ctx, 22, 22, W - 44, H - 44, 20); ctx.stroke();
     // 头
@@ -268,23 +312,33 @@
     // 逐题
     var y = 176;
     picked.forEach(function (q, idx) {
-      ctx.fillStyle = 'rgba(255,255,255,0.05)'; rr(ctx, padX, y - 26, W - padX * 2, per - 14, 14); ctx.fill();
-      ctx.strokeStyle = 'rgba(201,155,60,0.28)'; ctx.lineWidth = 1; rr(ctx, padX, y - 26, W - padX * 2, per - 14, 14); ctx.stroke();
-      // 科目 chip
+      var L = layouts[idx], boxH = L.h;
+      ctx.fillStyle = 'rgba(255,255,255,0.05)'; rr(ctx, padX, y, W - padX * 2, boxH, 14); ctx.fill();
+      ctx.strokeStyle = 'rgba(201,155,60,0.28)'; ctx.lineWidth = 1; rr(ctx, padX, y, W - padX * 2, boxH, 14); ctx.stroke();
+      var cx = padX + 18, ty = y + 30;
+      // 科目 + 编号
       ctx.fillStyle = '#e9c766'; ctx.font = '800 15px "PingFang SC",sans-serif';
-      ctx.fillText('[' + q.subject + ']', padX + 16, y);
+      ctx.fillText('[' + q.subject + ']', cx, ty);
+      var wS = ctx.measureText('[' + q.subject + ']').width;
       ctx.fillStyle = 'rgba(243,230,196,0.5)'; ctx.font = '400 13px "PingFang SC",sans-serif';
-      ctx.fillText('#' + q.id, padX + 16 + ctx.measureText('[' + q.subject + ']').width + 120, y);
-      // 题干（最多2行，截断）
+      ctx.fillText('#' + q.id, cx + wS + 14, ty);
+      ty += 26;
+      // 题干
       ctx.fillStyle = '#f3e6c4'; ctx.font = '400 17px "PingFang SC","Microsoft YaHei",sans-serif';
-      var lines = wrapLines(ctx, q.title || '（无题干）', W - padX * 2 - 32, 2);
-      for (var li = 0; li < lines.length; li++) ctx.fillText(lines[li], padX + 16, y + 28 + li * 24);
+      L.titleLines.forEach(function (ln) { ctx.fillText(ln, cx, ty); ty += 24; });
+      // 选项（正确绿 / 我的错选红）
+      ctx.font = '400 14px "PingFang SC","Microsoft YaHei",sans-serif';
+      L.opts.forEach(function (ol) { ctx.fillStyle = ol.color; ctx.fillText(ol.text, cx, ty); ty += 22; });
+      // 解析摘录
+      if (L.analysisLines.length) {
+        ty += 6; ctx.fillStyle = 'rgba(243,230,196,0.6)'; ctx.font = '400 13px "PingFang SC","Microsoft YaHei",sans-serif';
+        L.analysisLines.forEach(function (ln) { ctx.fillText(ln, cx, ty); ty += 20; });
+      }
       // 答案对照
-      var ay = y + 28 + lines.length * 24 + 8;
-      ctx.font = '700 15px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillStyle = '#fb7185'; ctx.fillText('我的：' + (q.myAnswer || '—'), padX + 16, ay);
-      ctx.fillStyle = '#34d399'; ctx.fillText('正确：' + (q.answer || '—'), padX + 16 + 200, ay);
-      y += per;
+      ty += 8; ctx.font = '700 15px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillStyle = '#fb7185'; ctx.fillText('我的：' + (q.myAnswer || '—'), cx, ty);
+      ctx.fillStyle = '#34d399'; ctx.fillText('正确：' + (q.answer || '—'), cx + 210, ty);
+      y += boxH + 14;
     });
     // 页脚
     var fy = H - 70;
@@ -308,13 +362,27 @@
 
   function openModal() {
     buildModal();
+    var subjFilter = 'ALL', reasonFilter = 'ALL';
+    try { var se = document.getElementById('wrongFilterSubject'); if (se && se.value) subjFilter = se.value; } catch (e) {}
+    try { var re = document.getElementById('wrongFilterReason'); if (re && re.value) reasonFilter = re.value; } catch (e) {}
     if (!usingSample) sel = {};
-    try { var selEl = document.getElementById('wrongFilterSubject'); filterSubject = (selEl && selEl.value && selEl.value !== 'ALL') ? selEl.value : 'ALL'; } catch (e) { filterSubject = 'ALL'; }
+    filterSubject = subjFilter || 'ALL';
+    // 从错题本进入且存在筛选：按当前筛选（科目+错因）预选，做到「只含筛出来的题」
+    if (!usingSample && (subjFilter !== 'ALL' || reasonFilter !== 'ALL')) {
+      var reasons = getReasons();
+      var data = current();
+      data.normalized.forEach(function (q) {
+        var okSubj = (subjFilter === 'ALL') || (q.subject === subjFilter);
+        var rk = reasons[q.id];
+        var okReason = (reasonFilter === 'ALL') ? true : (reasonFilter === '__none__' ? (!rk) : (rk === reasonFilter));
+        if (okSubj && okReason && Object.keys(sel).length < MAX_SELECT) { sel[q.__k] = true; }
+      });
+    }
     els.modal.classList.remove('hidden'); els.cardWrap.classList.add('hidden'); renderList();
   }
   function closeModal() { if (els.modal) els.modal.classList.add('hidden'); }
 
-  function bindEntry() { var b = document.getElementById('wrongPosterEntryBtn'); if (b && !b.__fkwpBound) { b.__fkwpBound = true; b.addEventListener('click', openModal); } }
+  function bindEntry() { ['wrongPosterEntryBtn', 'wrongPosterFilterBtn'].forEach(function (id) { var b = document.getElementById(id); if (b && !b.__fkwpBound) { b.__fkwpBound = true; b.addEventListener('click', openModal); } }); }
   function init() { injectStyles(); buildModal(); injectButton(); bindEntry(); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && els.modal && !els.modal.classList.contains('hidden')) closeModal(); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
