@@ -20,7 +20,7 @@
     { id: 9004, subject: '民诉法', title: '关于举证责任倒置的情形，下列哪一选项符合现行规定？', answer: 'B', myAnswer: 'C' }
   ];
 
-  var els = {}, sel = {}, usingSample = false;
+  var els = {}, sel = {}, usingSample = false, filterSubject = 'ALL', curList = [];
 
   /* ---------- 取数（优先全局，回退 localStorage） ---------- */
   function bank() {
@@ -79,7 +79,11 @@
       + '.fkwp-cardwrap{margin-top:12px;border-top:1px dashed var(--border-color);padding-top:12px}'
       + '.fkwp-cardwrap canvas{width:100%;max-width:320px;display:block;margin:0 auto;border-radius:12px;box-shadow:0 10px 30px -16px rgba(2,8,23,.6)}'
       + '.fkwp-card-actions{display:flex;gap:8px;margin-top:10px;justify-content:center}'
-      + '.fkwp-card-actions .fkwp-mini{flex:1;max-width:200px}';
+      + '.fkwp-card-actions .fkwp-mini{flex:1;max-width:200px}'
+      + '.fkwp-subjbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}'
+      + '.fkwp-subjbar[hidden]{display:none}'
+      + '.fkwp-chip{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-muted);cursor:pointer;font-weight:600;line-height:1}'
+      + '.fkwp-chip.is-active{background:var(--brand-accent);border-color:var(--brand-accent);color:#fff}';
     var st = document.createElement('style'); st.id = 'fkwpStyles'; st.textContent = css; document.head.appendChild(st);
   }
 
@@ -116,6 +120,7 @@
           '<button type="button" class="fkwp-mini" id="fkwpSample">用示例数据</button>' +
           '<span class="fkwp-count" id="fkwpCount">已选 0 道</span>' +
         '</div>' +
+        '<div class="fkwp-subjbar" id="fkwpSubjBar"></div>' +
         '<div class="fkwp-list" id="fkwpList"></div>' +
         '<div class="fkwp-toolbar"><button type="button" class="fkwp-mini primary" id="fkwpGen" style="flex:1">生成海报</button></div>' +
         '<div class="fkwp-cardwrap hidden" id="fkwpCardWrap">' +
@@ -126,6 +131,7 @@
     document.body.appendChild(wrap);
     els.modal = wrap;
     els.list = wrap.querySelector('#fkwpList');
+    els.subjBar = wrap.querySelector('#fkwpSubjBar');
     els.count = wrap.querySelector('#fkwpCount');
     els.cardWrap = wrap.querySelector('#fkwpCardWrap');
     els.canvas = wrap.querySelector('#fkwpCanvas');
@@ -138,8 +144,7 @@
       usingSample = true; sel = {}; SAMPLE.forEach(function (q, i) { sel['s' + i] = true; }); renderList();
     });
     wrap.querySelector('#fkwpSelAll').addEventListener('click', function () {
-      var data = current();
-      sel = {}; data.normalized.forEach(function (q, i) { if (Object.keys(sel).length < MAX_SELECT) sel[q.__k] = true; });
+      sel = {}; curList.forEach(function (q) { if (Object.keys(sel).length < MAX_SELECT) sel[q.__k] = true; });
       renderList();
     });
     wrap.querySelector('#fkwpClear').addEventListener('click', function () { sel = {}; renderList(); });
@@ -157,17 +162,45 @@
 
   function renderList() {
     var data = current();
-    var n = data.normalized;
-    if (n.length === 0) {
+    var all = data.normalized;
+    // 科目集合（按错题里实际出现的科目）
+    var subjects = [];
+    all.forEach(function (q) { if (q.subject && subjects.indexOf(q.subject) < 0) subjects.push(q.subject); });
+    if (filterSubject !== 'ALL' && subjects.indexOf(filterSubject) < 0) filterSubject = 'ALL';
+    // 渲染科目筛选 chips
+    if (els.subjBar) {
+      if (all.length) {
+        var chips = ['<button type="button" class="fkwp-chip' + (filterSubject === 'ALL' ? ' is-active' : '') + '" data-subj="ALL">全部(' + all.length + ')</button>'];
+        subjects.forEach(function (s) {
+          var c = all.filter(function (q) { return q.subject === s; }).length;
+          chips.push('<button type="button" class="fkwp-chip' + (filterSubject === s ? ' is-active' : '') + '" data-subj="' + esc(s) + '">' + esc(s) + '(' + c + ')</button>');
+        });
+        els.subjBar.innerHTML = chips.join('');
+        els.subjBar.hidden = false;
+        Array.prototype.forEach.call(els.subjBar.querySelectorAll('.fkwp-chip'), function (b) {
+          b.addEventListener('click', function () { filterSubject = b.getAttribute('data-subj'); renderList(); });
+        });
+      } else { els.subjBar.innerHTML = ''; els.subjBar.hidden = true; }
+    }
+    if (all.length === 0) {
       var msg;
       if (!data.sample && data.rawCount > 0 && !data.bankLoaded) msg = '题库还在加载中，请稍后再点开（或先用「示例数据」预览效果）。';
       else if (!data.sample && data.rawCount > 0 && data.missing > 0) msg = '错题本有 ' + data.rawCount + ' 道，但题库尚未加载完，暂无法取到题目内容。';
       else msg = '错题本还是空的——先去刷几道题、答错后会自动收录，再来生成海报。也可点上方「用示例数据」预览。';
       els.list.innerHTML = '<div class="fkwp-empty">' + msg + '</div>';
       els.count.textContent = '已选 0 道';
+      curList = [];
       return;
     }
-    var html = n.map(function (q) {
+    var list = (filterSubject === 'ALL') ? all.slice() : all.filter(function (q) { return q.subject === filterSubject; });
+    curList = list;
+    if (list.length === 0) {
+      els.list.innerHTML = '<div class="fkwp-empty">该科目下暂无错题。</div>';
+      var c0 = Object.keys(sel).length;
+      els.count.textContent = '已选 ' + c0 + ' 道（当前科目无题）';
+      return;
+    }
+    var html = list.map(function (q) {
       var checked = sel[q.__k] ? ' checked' : '';
       return '<label class="fkwp-row" data-key="' + q.__k + '">' +
         '<input type="checkbox" class="fkwp-cb"' + checked + '>' +
@@ -180,7 +213,8 @@
     }).join('');
     els.list.innerHTML = html;
     var cnt = Object.keys(sel).length;
-    els.count.textContent = '已选 ' + cnt + ' 道 / 共 ' + n.length + ' 道' + (cnt > MAX_SELECT ? '（海报最多展示 ' + MAX_SELECT + ' 道）' : '');
+    var scope = (filterSubject === 'ALL') ? ('共 ' + all.length + ' 道') : ('当前科目 ' + list.length + ' 道 / 共 ' + all.length + ' 道');
+    els.count.textContent = '已选 ' + cnt + ' 道 · ' + scope + (cnt > MAX_SELECT ? '（最多展示 ' + MAX_SELECT + ' 道）' : '');
     // 勾选交互
     Array.prototype.forEach.call(els.list.querySelectorAll('.fkwp-row'), function (row) {
       var cb = row.querySelector('input');
@@ -191,7 +225,7 @@
           if (Object.keys(sel).length >= MAX_SELECT && !sel[k]) { cb.checked = false; return; }
           sel[k] = true;
         } else { delete sel[k]; }
-        els.count.textContent = '已选 ' + Object.keys(sel).length + ' 道 / 共 ' + n.length + ' 道';
+        els.count.textContent = '已选 ' + Object.keys(sel).length + ' 道 · ' + scope;
       });
     });
   }
@@ -272,9 +306,15 @@
     } catch (e) {}
   }
 
-  function openModal() { buildModal(); if (!usingSample) sel = {}; els.modal.classList.remove('hidden'); els.cardWrap.classList.add('hidden'); renderList(); }
+  function openModal() {
+    buildModal();
+    if (!usingSample) sel = {};
+    try { var selEl = document.getElementById('wrongFilterSubject'); filterSubject = (selEl && selEl.value && selEl.value !== 'ALL') ? selEl.value : 'ALL'; } catch (e) { filterSubject = 'ALL'; }
+    els.modal.classList.remove('hidden'); els.cardWrap.classList.add('hidden'); renderList();
+  }
   function closeModal() { if (els.modal) els.modal.classList.add('hidden'); }
 
-  function init() { injectStyles(); buildModal(); injectButton(); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && els.modal && !els.modal.classList.contains('hidden')) closeModal(); }); }
+  function bindEntry() { var b = document.getElementById('wrongPosterEntryBtn'); if (b && !b.__fkwpBound) { b.__fkwpBound = true; b.addEventListener('click', openModal); } }
+  function init() { injectStyles(); buildModal(); injectButton(); bindEntry(); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && els.modal && !els.modal.classList.contains('hidden')) closeModal(); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
