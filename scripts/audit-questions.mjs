@@ -151,9 +151,12 @@ shortStem.slice(0, 5).forEach((q) => console.log(`    ${q.subject} #${q.id}: ${S
 if (shortStem.length) problems.severe.push(`${shortStem.length} 题题干过短`);
 console.log('');
 
-/* ---------- 7. 多选题「答案全选」比例（按年份） ---------- */
+/* ---------- 7. 多选题「答案全选」比例（按年份，仅统计未标注来源的真题） ---------- */
 console.log('【7】多选题「答案全选」比例（法考真题全选极罕见，基线 0~1%）');
-const multi = all.filter((q) => q.type === '多选' || q.type === '不定项');
+const isSim = (q) => /模拟/.test(String(q.source || ''));
+const simCount = all.filter(isSim).length;
+const multi = all.filter((q) => (q.type === '多选' || q.type === '不定项') && !isSim(q));
+if (simCount) console.log(`  （已排除 ${simCount} 道标注为「模拟题」的题目，不计入真题基线）`);
 const isAllPick = (q) => {
   const a = String(q.answer || '').toUpperCase();
   if (!q.options || !a) return false;
