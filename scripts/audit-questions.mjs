@@ -65,37 +65,58 @@ for (const [subject, s] of singleBySubject) {
 }
 console.log('');
 
-/* ---------- 2. 完全重复题干 ---------- */
-console.log('【2】完全重复题干');
+/* ---------- 2. 完全重复题干（题干 + 选项联合判定） ---------- */
+/* 注意：不能用题干单独判定。题库里有大量「下列说法正确的是？」这类通用题干，
+   单看题干会把不同题误判为重复。必须以「题干 + 选项集合」为键。 */
+console.log('【2】完全重复题目（题干 + 选项完全一致）');
+const fullKey = (q) => {
+  const stem = norm(q.question);
+  const opts = q.options ? Object.values(q.options).map(norm).sort().join('|') : '';
+  return stem + '##' + opts;
+};
 const exact = new Map();
 for (const q of all) {
-  const k = norm(q.question);
-  if (!k) continue;
+  const k = fullKey(q);
+  if (norm(q.question).length < 6) continue;
   if (!exact.has(k)) exact.set(k, []);
   exact.get(k).push(q);
 }
-const exactDup = [...exact.entries()].filter(([, v]) => v.length > 1);
-console.log('  重复组数:', exactDup.length, ' 涉及题目:', exactDup.reduce((n, [, v]) => n + v.length, 0));
-exactDup.slice(0, 5).forEach(([k, v]) => {
-  console.log(`    [${v.length} 份] ${v[0].subject} #${v[0].id}: ${String(v[0].question).slice(0, 40)}...`);
+const exactDup = [...exact.values()].filter((v) => v.length > 1);
+console.log('  重复组数:', exactDup.length, ' 涉及题目:', exactDup.reduce((n, v) => n + v.length, 0));
+exactDup.slice(0, 5).forEach((v) => {
+  console.log(`    [${v.length} 份] ${v[0].subject} #${v.map((x) => x.id).join('/')} 年份 ${v.map((x) => x.year).join('/')}: ${String(v[0].question).slice(0, 36)}`);
 });
-if (exactDup.length) problems.severe.push(`${exactDup.length} 组完全重复题干`);
+if (exactDup.length) problems.severe.push(`${exactDup.length} 组题目完全重复（题干+选项一致）`);
 console.log('');
 
-/* ---------- 3. 近似重复（前 24 字） ---------- */
-console.log('【3】近似重复题干（前 24 字相同且答案一致）');
+/* ---------- 2b. 通用题干撞车（仅题干相同、选项不同）——不是重复，但提示题干信息量低 ---------- */
+console.log('【2b】通用题干撞车（题干相同但选项不同，非重复）');
+const stemOnly = new Map();
+for (const q of all) {
+  const k = norm(q.question);
+  if (k.length < 6) continue;
+  if (!stemOnly.has(k)) stemOnly.set(k, new Set());
+  stemOnly.get(k).add(fullKey(q));
+}
+const collide = [...stemOnly.entries()].filter(([, s]) => s.size > 1);
+console.log('  撞车题干数:', collide.length, ' 最常见：');
+collide.sort((a, b) => b[1].size - a[1].size).slice(0, 3)
+  .forEach(([k, s]) => console.log(`    ${s.size} 道题共用题干「${k.slice(0, 24)}」`));
+console.log('');
+
+/* ---------- 3. 近似重复（题干前 24 字 + 选项集合一致） ---------- */
+console.log('【3】近似重复题目（题干前 24 字相同且选项一致）');
 const near = new Map();
 for (const q of all) {
-  const k = norm(q.question).slice(0, 24);
-  if (k.length < 12) continue;
+  const stem = norm(q.question);
+  if (stem.length < 12) continue;
+  const opts = q.options ? Object.values(q.options).map(norm).sort().join('|') : '';
+  const k = stem.slice(0, 24) + '##' + opts;
   if (!near.has(k)) near.set(k, []);
   near.get(k).push(q);
 }
 let nearCount = 0;
-for (const [, v] of near) {
-  const ansSet = new Set(v.map((x) => String(x.answer)));
-  if (v.length > 1 && ansSet.size === 1) nearCount += v.length - 1;
-}
+for (const [, v] of near) if (v.length > 1) nearCount += v.length - 1;
 console.log('  疑似重复条数:', nearCount);
 if (nearCount > 0) problems.warn.push(`${nearCount} 条疑似近似重复`);
 console.log('');
