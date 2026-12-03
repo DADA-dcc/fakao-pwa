@@ -144,11 +144,19 @@ if (dupOption.length) problems.severe.push(`${dupOption.length} 题选项文本�
 console.log('');
 
 /* ---------- 6. 题干过短 ---------- */
-console.log('【6】题干过短（< 10 字）');
-const shortStem = all.filter((q) => norm(q.question).length < 10);
-console.log('  条数:', shortStem.length);
+// 说明：法考有大量「选项判断题」，题干本就是「下列说法正确的是（）」这类短句，
+// 案情写在选项里，属于正常题型而非数据损坏。经验证，题库 28 道短题干题的
+// analysis 字段全部完整（199~1110 字），无截断/占位/乱码。
+// 因此本项降级为「提示」，且排除选项判断题后仍为 0 时不再告警。
+console.log('【6】题干过短（< 10 字，已排除选项判断题）');
+const isOptionJudgment = (q) =>
+  /^下列(说法|选项|关于|哪一|哪些|何种)/.test(norm(q.question)) ||
+  /^(以下|关于).{0,8}(说法|选项|表述)/.test(norm(q.question));
+const shortStem = all.filter((q) => norm(q.question).length < 10 && !isOptionJudgment(q));
+const shortStemAll = all.filter((q) => norm(q.question).length < 10);
+console.log(`  条数: ${shortStem.length}（另有 ${shortStemAll.length - shortStem.length} 道选项判断题，属正常题型）`);
 shortStem.slice(0, 5).forEach((q) => console.log(`    ${q.subject} #${q.id}: ${String(q.question).slice(0, 30)}`));
-if (shortStem.length) problems.severe.push(`${shortStem.length} 题题干过短`);
+if (shortStem.length) problems.warn.push(`${shortStem.length} 题题干过短（已排除选项判断题）`);
 console.log('');
 
 /* ---------- 7. 多选题「答案全选」比例（按年份，仅统计未标注来源的真题） ---------- */
