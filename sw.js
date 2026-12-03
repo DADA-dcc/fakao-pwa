@@ -27,7 +27,9 @@
 // v53：P2-20 错题本提示「未加载科目」中的错题数，并提供按钮按需加载（省流量默认行为不变）。
 // v64：导航兜底白名单 —— /cover、/cover.html 不再被回退成 index.html。
 // v66：countdown.js / wrongposter.js 改为 ?v=<VER> 引用（index.html），绕开固定名资源的 4h 边缘缓存；配合 SW 升级即时生效。
-const CACHE_VERSION = 'fakao-v66';
+// v67：修复倒计时弹层考期写死（2026-09-20 / 2026-11-30 均与官方公告不符）——改为官方考期表 + 过期顺延；
+//      countdown.js 引用升至 ?v=20261203a，老用户 localStorage 中的错误考期自动纠正（保留打卡记录）。
+const CACHE_VERSION = 'fakao-v67';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;   // 兜底外壳键：无元数据记录时使用
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const JSON_REVALIDATE_MS = 24 * 60 * 60 * 1000;

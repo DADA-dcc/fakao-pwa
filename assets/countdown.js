@@ -3,7 +3,8 @@
  * - 顶部导航「倒计时」按钮 + 弹层；开屏那句也升级为完整实时倒计时
  * - 客观题 / 主观题 双阶段切换；设置自定义考试名称 / 目标时间 / 备考开始日
  * - 备考进度环 + 每日打卡（连续/累计）+ 生成分享卡片（Canvas 导出 PNG）
- * - 目标日期「跨年自动顺延」：年份落后于当前年时自动跟随到今年，无需手改
+ * - 目标日期「考期顺延」：已过期的考期按「官方考期表 → 预估规则」取下一考季，
+ *   预估值在 UI 标注「下一考季预估 · 以司法部公告为准」；新公告发布后只需补 EXAM_SCHEDULE
  * - 过期态「已开考」、移动端 2×2、法谚轮播、Esc/遮罩关闭
  * - 跟随站点主题（日间/深色/护眼）：全部使用 CSS 变量，无外链、离线可用
  * ============================================================ */
@@ -13,12 +14,38 @@
   window.__fkcdInit = true;
 
   var LS_KEY = 'fakao_countdown_v1';
+
+  /* 官方考期表（已核实）。拿到司法部新公告后在此补录即可，逻辑无需改动。
+     2026 年：客观题 9 月 12、13 日分批次机考；主观题 10 月 18 日 9:00 开考。
+     来源：司法部官网《2026年国家统一法律职业资格客观题考试顺利举行》（2026-09-13）
+           及 2026 年考试公告（报名 6/15 起，主观题 10/18 上午 9:00-13:00）。 */
+  var EXAM_SCHEDULE = {
+    objective: { '2026': '2026-09-12T09:00' },
+    subjective: { '2026': '2026-10-18T09:00' }
+  };
+
+  /* 未收录年份的预估规则：客观题取 9 月第三个周六，主观题取 10 月第三个周日。
+     历史考期落在「第 2 或第 3 个周末」，规则仅为兜底，UI 必须标注「预估」。 */
+  function nthWeekday(year, month, weekday, n) {
+    var d = new Date(year, month, 1, 9, 0, 0, 0);
+    d.setDate(1 + ((weekday - d.getDay() + 7) % 7) + (n - 1) * 7);
+    return d;
+  }
+  function estimateTarget(key, year) {
+    return key === 'objective' ? nthWeekday(year, 8, 6, 3) : nthWeekday(year, 9, 0, 3);
+  }
+
+  /* 历史版本把 2026 考期写成了 9/20 与 11/30，均为错误值；命中则纠正为官方日期，
+     同时保留用户的打卡记录（只改 target，不清 localStorage）。 */
+  var LEGACY_TARGETS = { '2026-09-20T09:00': 'objective', '2026-11-30T18:00': 'subjective' };
+
   var DEFAULTS = {
     current: 'subjective',
+    pinned: false,
     checkins: {},
     phases: {
-      objective: { label: '客观题', name: '国家统一法律职业资格考试 · 客观题', target: '2026-09-20T09:00', start: '2025-10-01' },
-      subjective: { label: '主观题', name: '国家统一法律职业资格考试 · 主观题', target: '2026-11-30T18:00', start: '2026-01-01' }
+      objective: { label: '客观题', name: '国家统一法律职业资格考试 · 客观题', target: '2026-09-12T09:00', start: '2025-10-01' },
+      subjective: { label: '主观题', name: '国家统一法律职业资格考试 · 主观题', target: '2026-10-18T09:00', start: '2026-01-01' }
     }
   };
   var QUOTES = [
@@ -41,6 +68,7 @@
       var s = JSON.parse(localStorage.getItem(LS_KEY));
       if (s && s.phases) {
         if (s.current) d.current = s.current;
+        if (s.pinned) d.pinned = true;
         ['objective', 'subjective'].forEach(function (k) {
           var sp = s.phases[k];
           if (sp) {
@@ -52,12 +80,34 @@
         });
         if (s.checkins && typeof s.checkins === 'object') d.checkins = s.checkins;
       }
+      /* 迁移：历史版本写入的错误考期（9/20、11/30）纠正为官方日期，打卡记录保留 */
+      ['objective', 'subjective'].forEach(function (k) {
+        if (LEGACY_TARGETS[d.phases[k].target] === k) {
+          d.phases[k].target = DEFAULTS.phases[k].target;
+          d.__migrated = true;
+        }
+      });
     } catch (e) {}
     return d;
   }
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 
   var state = load();
+  /* 迁移结果需落盘：否则设置面板仍会回显历史错误考期 */
+  if (state.__migrated) { delete state.__migrated; save(); }
+
+  /* 未手动锁定考期时，默认展示「最近的一场考试」：
+     避免跨考季后仍停留在上一考季的主观题，漏看更近的客观题。 */
+  function pickNearestPhase() {
+    var o = resolvePhase('objective').getTime();
+    var s = resolvePhase('subjective').getTime();
+    if (isNaN(o) && isNaN(s)) return;
+    if (isNaN(o)) { state.current = 'subjective'; return; }
+    if (isNaN(s)) { state.current = 'objective'; return; }
+    state.current = o <= s ? 'objective' : 'subjective';
+  }
+  if (!state.pinned) pickNearestPhase();
+
   var els = {};
   var tickTimer = null, quoteTimer = null, quoteIdx = 0, isOpen = false, splashTimer = null;
 
@@ -65,16 +115,27 @@
   function weekday(d) { return ['日', '一', '二', '三', '四', '五', '六'][d.getDay()]; }
   function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2); }
 
-  /* 跨年自动顺延：设定年份早于当前年 → 顺延到当前年（保持月日时分） */
-  function resolveTarget(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return d;
-    var now = new Date();
-    if (d.getFullYear() < now.getFullYear()) {
-      d = new Date(now.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+  /* 解析某考期的实际目标时间。
+     v67 修复：原实现只在「设定年份 < 当前年」时顺延，遇到同年已过的考期
+     （如 2026-09 考期在 2026-12 访问）不会滚动，倒计时直接停在「已开考」。
+     现在：未来日期（含用户自定义）原样使用；已过期则按「官方考期表 → 预估规则」取下一考季。 */
+  function phaseTarget(key) {
+    var p = state.phases[key];
+    var raw = new Date(p.target);
+    var now = Date.now();
+    if (!isNaN(raw.getTime()) && raw.getTime() > now) return { date: raw, estimated: false };
+    var y = isNaN(raw.getTime()) ? new Date().getFullYear() : raw.getFullYear();
+    for (var i = 0; i < 10; i++) {
+      y += 1;
+      var s = EXAM_SCHEDULE[key] && EXAM_SCHEDULE[key][String(y)];
+      var d = s ? new Date(s) : estimateTarget(key, y);
+      if (d.getTime() > now) return { date: d, estimated: !s };
     }
-    return d;
+    return { date: raw, estimated: false };
   }
+  function resolvePhase(key) { return phaseTarget(key).date; }
+  /* 是否为「预估」考期（非官方公布值）→ UI 需明示，避免误导备考节奏 */
+  function isEstimated() { return phaseTarget(state.current).estimated; }
   function fmtExam(dateObj) {
     var d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
     if (isNaN(d.getTime())) return String(dateObj);
@@ -197,7 +258,7 @@
           '<label>目标日期时间<input id="fkcdTargetInput" type="datetime-local"></label>' +
           '<label>备考开始日（用于进度环）<input id="fkcdStartInput" type="date"></label>' +
           '<div class="fkcd-set-actions"><button type="button" class="fkcd-btn primary" id="fkcdSaveBtn">保存</button><button type="button" class="fkcd-btn ghost" id="fkcdResetBtn">恢复默认</button></div>' +
-          '<div class="fkcd-hint">保存后本机记住，换设备不跟随 · 完全离线 · 目标日期跨年自动顺延</div>' +
+          '<div class="fkcd-hint">保存后本机记住，换设备不跟随 · 完全离线 · 考期已过会自动顺延到下一考季（顺延值为预估，请以司法部公告为准）</div>' +
         '</div>' +
         '<div class="fkcd-cardwrap hidden" id="fkcdCardWrap">' +
           '<canvas id="fkcdCardCanvas"></canvas>' +
@@ -236,7 +297,7 @@
     wrap.querySelector('#fkcdDownloadBtn').addEventListener('click', downloadCard);
   }
 
-  function switchPhase(key) { if (!state.phases[key]) return; state.current = key; save(); render(); }
+  function switchPhase(key) { if (!state.phases[key]) return; state.current = key; state.pinned = true; save(); render(); }
   function fillSettings() {
     var p = state.phases[state.current];
     els.nameInput.value = p.name || '';
@@ -249,7 +310,7 @@
     if (els.targetInput.value) p.target = els.targetInput.value;
     if (els.nameInput.value.trim()) p.name = els.nameInput.value.trim();
     if (els.startInput.value) p.start = els.startInput.value;
-    save(); els.settings.classList.add('hidden'); render();
+    state.pinned = true; save(); els.settings.classList.add('hidden'); render();
   }
   function setTabActive(key) {
     if (key === 'objective') { els.tabObj.classList.add('is-active'); els.tabSubj.classList.remove('is-active'); }
@@ -260,15 +321,15 @@
     var key = state.current, p = state.phases[key];
     setTabActive(key);
     els.sub.textContent = (p.label || (key === 'objective' ? '客观题' : '主观题')) + ' · 备考倒计时';
-    els.examLine.textContent = fmtExam(resolveTarget(p.target));
+    els.examLine.textContent = fmtExam(resolvePhase(key)) +
+      (isEstimated() ? '（下一考季预估 · 以司法部公告为准）' : '');
     updateCountdown();
     updateRing();
     renderCheckin();
   }
 
   function updateCountdown() {
-    var p = state.phases[state.current];
-    var tgt = resolveTarget(p.target);
+    var tgt = resolvePhase(state.current);
     var ms = tgt.getTime() - Date.now();
     if (isNaN(tgt.getTime())) { els.meta.textContent = '目标日期无效，请点右上角设置'; return; }
     if (ms <= 0) {
@@ -285,7 +346,7 @@
 
   function updateRing() {
     var p = state.phases[state.current];
-    var tgt = resolveTarget(p.target);
+    var tgt = resolvePhase(state.current);
     var storedT = new Date(p.target), storedS = new Date(p.start);
     var span = storedT.getTime() - storedS.getTime();
     if (!(span > 0)) span = 180 * 86400000;
@@ -346,7 +407,7 @@
     // 细金边
     ctx.strokeStyle = 'rgba(201,155,60,0.5)'; ctx.lineWidth = 2; rr(ctx, 28, 28, W - 56, H - 56, 22); ctx.stroke();
     var p = state.phases[state.current];
-    var tgt = resolveTarget(p.target);
+    var tgt = resolvePhase(state.current);
     var ms = tgt.getTime() - Date.now();
     ctx.textAlign = 'center';
     // 顶部品牌
@@ -433,7 +494,7 @@
       var host = document.getElementById('scCdDaysX');
       if (!host || !document.body.contains(count)) { if (splashTimer) { clearInterval(splashTimer); splashTimer = null; } return; }
       var p = state.phases[state.current];
-      var tgt = resolveTarget(p.target);
+      var tgt = resolvePhase(state.current);
       var ms = tgt.getTime() - Date.now();
       set('scCdYearX', ' ' + tgt.getFullYear() + ' ');
       if (isNaN(tgt.getTime())) return;
