@@ -152,13 +152,16 @@ if (shortStem.length) problems.severe.push(`${shortStem.length} 题题干过短`
 console.log('');
 
 /* ---------- 7. 多选题「答案全选」比例（按年份，仅统计未标注来源的真题） ---------- */
-console.log('【7】多选题「答案全选」比例（法考真题全选极罕见，基线 0~1%）');
+console.log('【7】多选题「答案全选」比例（先归一化答案，剥离逗号/空格等分隔符）');
+console.log('    真题基线约 10~20%（2002—2014 实测），显著高于基线即疑非真题');
 const isSim = (q) => /模拟/.test(String(q.source || ''));
 const simCount = all.filter(isSim).length;
 const multi = all.filter((q) => (q.type === '多选' || q.type === '不定项') && !isSim(q));
 if (simCount) console.log(`  （已排除 ${simCount} 道标注为「模拟题」的题目，不计入真题基线）`);
+// 注意：题库中多数多选题 answer 为 "A,B,C,D" 带分隔符，直接 String 会因长度不符而漏判，
+// 必须先剥离非字母字符再比对。历史上此处未归一化，导致基线被错算为 0~0.7%（真实约 15%）。
 const isAllPick = (q) => {
-  const a = String(q.answer || '').toUpperCase();
+  const a = String(q.answer || '').replace(/[^A-Z]/gi, '').toUpperCase();
   if (!q.options || !a) return false;
   const opts = Object.keys(q.options).map((x) => x.toUpperCase()).sort().join('');
   return a.length === opts.length && a.split('').sort().join('') === opts;
@@ -174,8 +177,8 @@ for (const q of multi) {
 for (const [y, b] of [...byYearMulti.entries()].sort((a, c) => a[0].localeCompare(c[0]))) {
   if (b.n < 20) continue;
   const pct = (b.full / b.n) * 100;
-  console.log(`  ${y.padEnd(6)} n=${String(b.n).padStart(4)}  全选=${String(b.full).padStart(3)}  占 ${pct.toFixed(1)}%${pct > 15 ? '  ← 异常偏高' : ''}`);
-  if (pct > 15) problems.severe.push(`${y} 年多选全选率 ${pct.toFixed(1)}%（${b.full}/${b.n}），显著偏离真题基线，疑非真题`);
+  console.log(`  ${y.padEnd(6)} n=${String(b.n).padStart(4)}  全选=${String(b.full).padStart(3)}  占 ${pct.toFixed(1)}%${pct > 30 ? '  ← 异常偏高' : ''}`);
+  if (pct > 30) problems.severe.push(`${y} 年多选全选率 ${pct.toFixed(1)}%（${b.full}/${b.n}），显著高于真题基线（约 10~20%），疑非真题`);
 }
 console.log('');
 
