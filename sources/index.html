@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>题库来源与权利声明 · 法考智练</title>
+<style>
+  :root{--bg:#0f1b2d;--card:#14243a;--fg:#e8eef7;--dim:#9fb0c6;--acc:#4d9de0;--warn:#e0a34d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px}
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  .date{color:var(--dim);font-size:13px;margin-bottom:20px}
+  h2{font-size:17px;margin:22px 0 8px;color:var(--acc)}
+  p,li{color:#dbe6f2}
+  ul{padding-left:20px;margin:6px 0}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+  .warn{border-color:rgba(224,163,77,.35)}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+  th,td{border:1px solid rgba(255,255,255,.12);padding:8px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.05)}
+  a{color:var(--acc)}
+  code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;font-size:13px}
+  footer{color:var(--dim);font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>题库来源与权利声明</h1>
+  <div class="date">应用名称：法考智练（Fakao）　·　生效日期：2026-12-03</div>
+
+  <div class="card warn">
+    <p><b>一句话说明</b>：本应用是<b>个人开发的备考练习工具</b>，不是官方产品，与司法部、全国法律职业资格考试机构、以及任何一家法考培训机构<b>均无隶属或合作关系</b>。题库由开发者从公开渠道整理并逐题重写解析，<b>如权利人认为存在不当使用，可通过下方通道联系我们，我们承诺在收到有效通知后 24 小时内下架相关内容</b>。</p>
+  </div>
+
+  <h2>一、题库来源说明</h2>
+  <table>
+    <tr><th>内容</th><th>来源与处理方式</th></tr>
+    <tr>
+      <td>客观题题干、选项、答案</td>
+      <td>来自<b>历年法律职业资格考试（含原国家司法考试）公开试题的整理版本</b>。2018 年起官方不再公布试题，此后年份为公开流传的回忆版整理。整理过程中对题干做了必要的文字规整（如法律法规修订后的表述统一）。</td>
+    </tr>
+    <tr>
+      <td>题目解析（<code>analysis</code>）</td>
+      <td>由开发者整理撰写，整理过程中参考了公开流传的题目解析版本，并对表述、法条依据做了统一校订与更新。解析仅代表开发者个人对法条的理解，<b>不是官方答案</b>。</td>
+    </tr>
+    <tr>
+      <td>三段式结构化解析（<code>analysis_ai</code>：考点 / 陷阱 / 法条）</td>
+      <td>由开发者借助 AI 辅助生成后人工校核，属<b>本项目的原创整理成果</b>。</td>
+    </tr>
+    <tr>
+      <td>知识点库（<code>knowledge.json</code>）</td>
+      <td>开发者依据法条与教材自行归纳整理。</td>
+    </tr>
+    <tr>
+      <td>案例库（<code>case_library.json</code>）</td>
+      <td>两类：① 标注「<b>AI生成 — 模拟裁判案例</b>」的为<b>虚构案例</b>，用于教学演示，与任何真实案件无关；② 少量真实案例取自公开裁判文书与公开评测数据集（DISC-LawLLM，Apache-2.0 许可），已在条目内注明来源。</td>
+    </tr>
+  </table>
+
+  <h2>二、我们不做什么</h2>
+  <ul>
+    <li>本应用<b>不收费</b>：无会员、无内购、无广告、无付费解锁。所有功能免费开放。</li>
+    <li>本应用<b>不收集</b>个人信息：刷题记录、错题本、学习进度仅保存在你的设备本地，不上传服务器。</li>
+    <li>本应用<b>不提供</b>官方答案、不声称与考试机构有关联、不承诺考试效果。</li>
+    <li>本应用<b>不销售</b>题库、不提供题库批量下载用于商业用途。公开的 JSON 数据仅为本应用离线运行所必需，<b>禁止第三方抓取后二次分发或商业利用</b>。</li>
+  </ul>
+
+  <h2>三、知识产权</h2>
+  <ul>
+    <li><b>程序代码</b>：见 <a href="https://github.com/DADA-dcc/fakao-pwa" target="_blank" rel="noopener">GitHub 仓库</a>。</li>
+    <li><b>本项目的原创部分</b>（解析文字、三段式结构化整理、知识点归纳、界面与交互设计）归开发者所有。</li>
+    <li><b>第三方组件</b>：three.js（MIT License，版权归 Three.js Authors）、GLTFLoader（MIT License）。相关许可声明保留在源码中。</li>
+    <li><b>真题内容的著作权</b>如归原命题机构或出版方所有，本应用不主张任何权利；本应用仅在备考学习目的下作有限使用。</li>
+  </ul>
+
+  <h2>四、侵权通知与下架通道（重点）</h2>
+  <div class="card">
+    <p>如果你是权利人，认为本应用收录的内容侵犯了你的著作权，请通过以下任一方式联系我们：</p>
+    <ul>
+      <li><b>GitHub Issues</b>：<a href="https://github.com/DADA-dcc/fakao-pwa/issues" target="_blank" rel="noopener">github.com/DADA-dcc/fakao-pwa/issues</a>（推荐，可留痕）</li>
+      <li><b>邮箱</b>：<code>3325893369@qq.com</code></li>
+    </ul>
+    <p>请在通知中说明：① 权利人名号与权利凭证；② 被指侵权内容的具体位置（题号或 URL）；③ 联系方式。</p>
+    <p><b>我们承诺：</b></p>
+    <ul>
+      <li>收到有效通知后 <b>24 小时内</b>下架或删除相关内容；</li>
+      <li>不要求你先行证明损失、不设置任何前置条件；</li>
+      <li>如涉及较大范围内容，我们将整体下线相关科目直至问题解决。</li>
+    </ul>
+  </div>
+
+  <h2>五、免责声明</h2>
+  <ul>
+    <li>本应用为<b>学习辅助工具</b>，题目与解析<b>仅供学习参考</b>，不构成法律意见，不得作为执业或应试的唯一依据。</li>
+    <li>法律法规会修订，题目与解析可能存在滞后。请以<b>现行有效法条与官方教材</b>为准。</li>
+    <li>因使用本应用产生的任何直接或间接后果，开发者不承担责任。</li>
+    <li>本应用按「现状」提供，不保证无错误、不保证不间断可用。</li>
+  </ul>
+
+  <h2>六、声明更新</h2>
+  <p>本声明如有变更，将在本页面更新并标注生效日期。最近更新：<b>2026-12-03</b>。</p>
+
+  <footer>
+    © 2026 XS06 · 法考智练　|　<a href="/privacy/">隐私政策</a>　|　<a href="/">返回应用</a>
+  </footer>
+</div>
+</body>
+</html>

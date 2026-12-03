@@ -74,6 +74,11 @@ scripts/blender/
 /source/
 questions/*.bak-*
 questions/*.bak_*
+# 题库痕迹清理的本地备份（2026-12-03）
+/_backup_fingerprint_*/
+/_backup_v4_*/
+/_backup_numbers_*/
+/_backup_residue_*/
 
 # 题库构建与校验脚本属于有效产物，单独放行（/scripts/ 其余内容仍忽略）
 !/scripts/

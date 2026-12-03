@@ -7,6 +7,7 @@
     "/questions/*",
     "/workers/*",
     "/preview/*",
-    "/privacy/*"
+    "/privacy/*",
+    "/sources/*"
   ]
 }
