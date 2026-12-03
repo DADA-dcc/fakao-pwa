@@ -1,9 +1,9 @@
 {
- "version": "v2025rewrite-20261204-subjfix",
- "total": 9647,
+ "version": "v2025rewrite-20261204-dedup2",
+ "total": 9622,
  "subjects": {
   "民法": {
-   "count": 2751,
+   "count": 2739,
    "size_mb": 5.86,
    "parts": [
     "parts/00-00.json",
@@ -24,7 +24,7 @@
    "chunks": 14
   },
   "刑法": {
-   "count": 1248,
+   "count": 1247,
    "size_mb": 3.12,
    "parts": [
     "parts/01-00.json",
@@ -38,7 +38,7 @@
    "chunks": 7
   },
   "行政法": {
-   "count": 1005,
+   "count": 1003,
    "size_mb": 2.45,
    "parts": [
     "parts/02-00.json",
@@ -63,7 +63,7 @@
    "chunks": 5
   },
   "民诉法": {
-   "count": 955,
+   "count": 954,
    "size_mb": 2.27,
    "parts": [
     "parts/04-00.json",
@@ -80,7 +80,7 @@
    "size_mb": 1.08
   },
   "商经法": {
-   "count": 1353,
+   "count": 1348,
    "size_mb": 3.12,
    "parts": [
     "parts/06-00.json",
@@ -95,17 +95,17 @@
   },
   "宪法": {
    "file": "宪法.json",
-   "count": 471,
+   "count": 469,
    "size_mb": 0.89
   },
   "国际法": {
    "file": "国际法.json",
-   "count": 192,
+   "count": 191,
    "size_mb": 0.45
   },
   "法理学": {
    "file": "法理学.json",
-   "count": 114,
+   "count": 113,
    "size_mb": 0.25
   },
   "法制史": {
