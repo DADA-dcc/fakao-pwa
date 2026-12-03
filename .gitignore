@@ -90,3 +90,13 @@ questions/*.bak_*
 !/scripts/prune-questions.mjs
 # archify 技能生成的临时架构图产物（不随站点发布）
 .archify/
+
+# ── 本地开发工具产物（2026-12-03 清理）──
+# Serena（LSP 代码检索）的本地索引缓存，单个 .pkl 可达 6.5 MB，纯本机生成，不入库
+/.serena/
+
+# spec-maestro 的本地规格工作区（proposal/spec/handoff 属于本地流程记录，不入库）
+/.specs/
+
+# 一次性题库备份（已归档到仓库外 _archive_fakao_20261203）
+/_backup_xxcase_*/

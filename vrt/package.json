@@ -1,0 +1,15 @@
+{
+  "name": "fakao-pwa-vrt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "法考 PWA 本地视觉回归（Playwright 截图逐像素比对），独立于站点根目录",
+  "scripts": {
+    "vrt": "node preflight.mjs && playwright test",
+    "vrt:update": "node preflight.mjs && playwright test --update-snapshots",
+    "vrt:report": "node report-path.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
