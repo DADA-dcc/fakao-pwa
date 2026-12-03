@@ -1,9 +1,9 @@
 {
- "version": "v2025rewrite-20261204-simlabel",
+ "version": "v2025rewrite-20261204-subjfix",
  "total": 9647,
  "subjects": {
   "民法": {
-   "count": 2757,
+   "count": 2751,
    "size_mb": 5.86,
    "parts": [
     "parts/00-00.json",
@@ -24,7 +24,7 @@
    "chunks": 14
   },
   "刑法": {
-   "count": 1247,
+   "count": 1248,
    "size_mb": 3.12,
    "parts": [
     "parts/01-00.json",
@@ -63,7 +63,7 @@
    "chunks": 5
   },
   "民诉法": {
-   "count": 956,
+   "count": 955,
    "size_mb": 2.27,
    "parts": [
     "parts/04-00.json",
@@ -76,7 +76,7 @@
   },
   "知识产权法": {
    "file": "知识产权法.json",
-   "count": 502,
+   "count": 503,
    "size_mb": 1.08
   },
   "商经法": {
@@ -95,17 +95,17 @@
   },
   "宪法": {
    "file": "宪法.json",
-   "count": 472,
+   "count": 471,
    "size_mb": 0.89
   },
   "国际法": {
    "file": "国际法.json",
-   "count": 190,
+   "count": 192,
    "size_mb": 0.45
   },
   "法理学": {
    "file": "法理学.json",
-   "count": 110,
+   "count": 114,
    "size_mb": 0.25
   },
   "法制史": {
