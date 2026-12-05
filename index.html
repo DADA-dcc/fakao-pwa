@@ -130,6 +130,12 @@
           <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
           <span class="hidden sm:inline">备份/同步</span>
         </button>
+
+        <!-- 权利声明入口（提前注明：如涉及侵权，请联系删除） -->
+        <a href="/sources/" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium flex items-center gap-1 transition" title="题库来源与权利声明，含侵权通知下架通道">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4v5c0 5-3.8 8.5-9 10-5.2-1.5-9-5-9-10V7l9-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span class="hidden sm:inline">侵权声明</span>
+        </a>
       </div>
     </div>
 
@@ -502,6 +508,23 @@
       </div>
       <!-- P2-8：错题分页条（仅 1 页时隐藏） -->
       <div id="wrongListPager" class="k-pager mt-2" role="navigation" aria-label="错题分页" style="display:none"></div>
+    </section>
+
+    <!-- 权利声明（常驻可见）：如涉及侵权，请联系删除 -->
+    <section class="theme-subtle border rounded-xl p-3 mt-2 mb-24" aria-labelledby="rightsNoticeTitle">
+      <h2 id="rightsNoticeTitle" class="text-xs font-bold mb-1.5 flex items-center gap-1.5">
+        <svg class="nav-ico nav-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4v5c0 5-3.8 8.5-9 10-5.2-1.5-9-5-9-10V7l9-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        题库来源与权利声明
+      </h2>
+      <p class="text-[11px] theme-muted leading-relaxed mb-1.5">
+        本应用为个人开发的备考练习工具，<b>非官方产品</b>，与司法部、法律职业资格考试机构及任何法考培训机构<b>均无隶属或合作关系</b>。题库由开发者从公开渠道整理，解析为原创整理成果，<b>不主张真题内容的著作权</b>。
+      </p>
+      <p class="text-[11px] theme-muted leading-relaxed mb-2">
+        <b>如权利人认为本应用收录的内容侵犯其权利，请联系我们，我们承诺在收到有效通知后 24 小时内下架或删除相关内容</b>，不要求先行证明损失、不设前置条件。
+      </p>
+      <a href="/sources/" class="inline-flex items-center gap-1 text-[11px] font-semibold underline" style="color:#1a3a6b">
+        📜 查看完整声明与侵权通知下架通道（含联系邮箱）→
+      </a>
     </section>
   </main>
 
