@@ -87,6 +87,7 @@ questions/*.bak_*
 !/scripts/validate-questions.mjs
 !/scripts/check-inline-scripts.mjs
 !/scripts/rehash-inline.mjs
+!/scripts/check-asset-refs.mjs
 !/scripts/prune-questions.mjs
 !/scripts/audit-questions.mjs
 # archify 技能生成的临时架构图产物（不随站点发布）

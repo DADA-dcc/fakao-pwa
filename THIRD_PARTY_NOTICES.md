@@ -47,7 +47,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 产物 | `assets/app.bundle.5157161e.css`（135,191 B）中内联的实用类 |
+| 产物 | `assets/app.bundle.f9255156.css`（133,659 B）中内联的实用类 |
 | 版本 | 构建期生成（CSS 内注释含 `tailwind.build.css` / `tailwind.conservative.css` 标记） |
 | 版权 | Copyright © Tailwind Labs, Inc. |
 | 许可 | **MIT License** |

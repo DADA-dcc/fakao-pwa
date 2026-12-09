@@ -24,3 +24,6 @@ jobs:
 
       - name: Check inline <script> syntax in index.html
         run: node scripts/check-inline-scripts.mjs
+
+      - name: Check asset references (index.html <-> sw.js)
+        run: node scripts/check-asset-refs.mjs

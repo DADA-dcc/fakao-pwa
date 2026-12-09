@@ -175,16 +175,16 @@ const CORE_SHELL = [
   './icon-maskable-192.png',
   './icon-maskable-512.png',
   // 首屏样式：缺任何一个都会白屏/错版，必须随 install 预缓存
-  './assets/app.bundle.css',
+  './assets/app.bundle.f9255156.css',
   // P2-24：8 段内联脚本已外置为独立文件（去 script-src unsafe-inline），必须预缓存
-  './assets/inline-1.4b59655a.js',
-  './assets/inline-2.abd17655.js',
-  './assets/inline-3.00db6ccc.js',
-  './assets/inline-4.4e91285f.js',
-  './assets/inline-5.f33b3e21.js',
-  './assets/inline-6.7a1ef604.js',
-  './assets/inline-7.7939011f.js',
-  './assets/inline-8.a316be4e.js',
+  './assets/inline-1.8131380f.js',
+  './assets/inline-2.252a9274.js',
+  './assets/inline-3.c17c9f0e.js',
+  './assets/inline-4.74977af5.js',
+  './assets/inline-5.a1ebc78e.js',
+  './assets/inline-6.bb292f54.js',
+  './assets/inline-7.8502a9f5.js',
+  './assets/inline-8.d60e9556.js',
   // 题库解析 Worker：缺了它离线时题目加载会失败
   './workers/questions-worker.js'
 ];
