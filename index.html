@@ -60,6 +60,31 @@
     html[data-theme="dark"] .mastery-idle { color: #a6b4c5; }
     /* 难度 chip：浅色 3.77、羊皮纸 3.49 → 5.0+ */
     html:not([data-theme="dark"]) .text-emerald-600 { color: #047857; }
+    /* 题卡状态药丸：浅色 4.39/3.37/4.02、羊皮纸 4.09/4.32 → 加深（深色已单独校准） */
+    html[data-theme="light"] .mastery-ok { color: #047857; }
+    html[data-theme="light"] .mastery-bad { color: #be123c; }
+    html[data-theme="light"] .mastery-idle,
+    html[data-theme="sepia"] .mastery-idle { color: #475569; }
+    html[data-theme="sepia"] .mastery-ok { color: #115e59; }
+    /* 语义 600 档小字在浅/纸底不足 4.5：只改非深色，深色继续用 dark: 变体 */
+    html:not([data-theme="dark"]) .text-rose-600 { color: #be123c; }
+    html:not([data-theme="dark"]) .text-amber-600 { color: #92400e; }
+    html:not([data-theme="dark"]) .text-amber-600\/90 { color: #92400e; }
+    html[data-theme="sepia"] .text-blue-600 { color: #1d4ed8; }
+    /* 题眼核心词：浅色 4.35 / 羊皮纸 4.21 → 5.9+（深色已有亮金规则） */
+    .kw-core { color: #92400e; }
+    /* 羊皮纸科目徽章：4.48 → 6.1（原规则带 !important） */
+    html[data-theme="sepia"] #qSubjectBadge { color: #7a4e24 !important; }
+    /* 难度标签「难度」0.8 透明后 3.56；/12 底纹未被 Tailwind 生成（构建仅有 /10），一并补齐 */
+    #qDiffBadge .opacity-80 { opacity: 1; }
+    #qDiffBadge.bg-emerald-500\/12 { background-color: rgba(16, 185, 129, .12); }
+    #qDiffBadge.bg-amber-500\/12 { background-color: rgba(245, 158, 11, .12); }
+    #qDiffBadge.bg-rose-500\/12 { background-color: rgba(244, 63, 94, .12); }
+    /* 面板「收起」/搜索清除：0.6–0.7 透明叠加后仅 2.9–3.7 */
+    #closeGradeBtn, #closeAiResponseBtn, #clearSearchBtn { opacity: 1; }
+    /* 辅助说明小字 0.7/0.75 透明叠加后不足 4.5 */
+    .k-meta .opacity-70, .theme-muted .opacity-70,
+    .theme-muted .opacity-75 { opacity: 1; }
   </style>
 
 <script src="./assets/inline-2.252a9274.js"></script>
