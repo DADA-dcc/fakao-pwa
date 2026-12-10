@@ -38,6 +38,29 @@
     html[data-theme="dark"] .theme-link { color: #93c5fd; }
     html[data-theme="sepia"] .theme-link { color: #5c3a21; }
   </style>
+  <!-- 2026-12-10 巡检：小字对比度补丁（按 WCAG AA 4.5:1 实测校准，均只影响不达标处） -->
+  <style id="a11y-contrast-fix">
+    /* 顶栏模式按钮：蓝-500/玫-500 配白字仅 3.68/3.66，改深一档 */
+    #modePracticeBtn[aria-pressed="true"] { background-color: #2563eb; }
+    #modeExamBtn[aria-pressed="true"] { background-color: #e11d48; }
+    /* 开关胶囊：白 22% 底让「开/关」字跌到 4.48，改深底反白字 */
+    .mode-toggle .toggle-pill { background: rgba(8, 20, 42, .32); }
+    .mode-toggle.is-off .toggle-pill { background: rgba(8, 20, 42, .28); }
+    /* 羊皮纸主题误沿用浅色文字的深棕/深蓝，在深色顶栏上仅 2.4:1 */
+    html[data-theme="sepia"] .mode-toggle.is-on.mode-toggle-amber { color: #fcd34d; background: rgba(251, 191, 36, .18); border-color: rgba(251, 191, 36, .5); }
+    html[data-theme="sepia"] .mode-toggle.is-on.mode-toggle-blue { color: #bfdbfe; background: rgba(59, 130, 246, .22); border-color: rgba(96, 165, 250, .55); }
+    /* 题眼/法条高亮：浅色 3.97、深色 4.26、深色法条 4.41，逐主题提亮/加深 */
+    .kw-neg { color: #b91c1c; }
+    html[data-theme="dark"] .kw-neg { color: #fca5a5; }
+    html[data-theme="dark"] .kw-law { color: #93c5fd; }
+    /* Hero 倒计时日期 2.9、英文 kicker 4.34 */
+    .hero-cd-cap { color: rgba(226, 232, 240, .72); }
+    .hero-kicker-en { color: rgba(243, 201, 105, .72); }
+    /* 掌握状态「尚未作答」4.47 → 5.4 */
+    html[data-theme="dark"] .mastery-idle { color: #a6b4c5; }
+    /* 难度 chip：浅色 3.77、羊皮纸 3.49 → 5.0+ */
+    html:not([data-theme="dark"]) .text-emerald-600 { color: #047857; }
+  </style>
 
 <script src="./assets/inline-2.252a9274.js"></script>
 </head>

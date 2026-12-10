@@ -31,6 +31,8 @@
 //      countdown.js 引用升至 ?v=20261203a，老用户 localStorage 中的错误考期自动纠正（保留打卡记录）。
 // 2026-12-10：修复导航兜底劫持独立页面（/sources/、/privacy/、/question-studio/ 被缓存首页替换）；
 //             独立页面改为网络优先，仅 / 与 /index.html 保留外壳缓存优先；离线时返回轻量提示页。
+// 2026-12-10：index.html 新增三主题小字对比度补丁；本文件仅更新注释以触发 SW 更新，
+//             外壳缓存键按 HTML 内容哈希自动切换（CACHE_VERSION 不变，题库缓存保留）。
 const CACHE_VERSION = 'fakao-v67';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;   // 兜底外壳键：无元数据记录时使用
 const DATA_CACHE = `${CACHE_VERSION}-data`;
