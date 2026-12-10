@@ -29,12 +29,17 @@
 // v66：countdown.js / wrongposter.js 改为 ?v=<VER> 引用（index.html），绕开固定名资源的 4h 边缘缓存；配合 SW 升级即时生效。
 // v67：修复倒计时弹层考期写死（2026-09-20 / 2026-11-30 均与官方公告不符）——改为官方考期表 + 过期顺延；
 //      countdown.js 引用升至 ?v=20261203a，老用户 localStorage 中的错误考期自动纠正（保留打卡记录）。
+// 2026-12-10：修复导航兜底劫持独立页面（/sources/、/privacy/、/question-studio/ 被缓存首页替换）；
+//             独立页面改为网络优先，仅 / 与 /index.html 保留外壳缓存优先；离线时返回轻量提示页。
 const CACHE_VERSION = 'fakao-v67';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;   // 兜底外壳键：无元数据记录时使用
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const JSON_REVALIDATE_MS = 24 * 60 * 60 * 1000;
 const INDEX_TIMEOUT_MS = 3000;        // P2-3：index.json 重验证超时；activate 拉 HTML 也用它，避免久阻塞 fetch 事件
 const HTML_PROBE_TIMEOUT_MS = 8000;   // P2-4：install 阶段拉 HTML 的超时（install 不阻塞页面）
+
+// 独立静态页（/sources/ 等）离线且未缓存时的轻量提示页；不缓存、不注册 SW。
+const OFFLINE_NAV_HTML = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>离线 · 法考智练</title><body style="margin:0;padding:12vh 1.5rem;background:#f1f5f9;color:#0f172a;font:16px/1.75 -apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif"><main style="max-width:34rem;margin:0 auto"><h1 style="font-size:1.25rem;margin:0 0 .75rem">当前页面需要联网</h1><p style="color:#475569;margin:0 0 1rem">你正处于离线状态，这个页面还没有缓存。核心刷题、错题本与已缓存题库仍可离线使用。</p><p><a href="/" style="color:#1a3a6b;font-weight:600">← 返回法考智练</a></p></main></body></html>';
 
 // P2-4：外壳缓存键元数据，存独立缓存（activate 清理时保留）。
 // pending = install 算出的键（新 SW 等待期间不影响旧 SW）；active = activate 后生效、fetch 使用的键。
@@ -343,6 +348,24 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     const navPath = url.pathname.replace(/\/+$/, ''); // 去掉尾部斜杠：/cover/ 也视作 /cover
     if (navPath === '/cover' || navPath === '/cover.html') {
+      return;
+    }
+    // 2026-12-10：只有应用外壳（/ 与 /index.html）允许走下方的缓存优先 + 首页兜底；
+    // 其余导航（/sources/、/privacy/、/question-studio/ 等独立页面）必须网络优先，
+    // 否则会被 index.html 兜底劫持，标题/内容/相对资源全部错乱。离线时返回轻量提示页。
+    if (navPath !== '' && navPath !== '/index.html') {
+      event.respondWith(
+        (async () => {
+          try {
+            return await fetch(request);
+          } catch (err) {
+            return new Response(OFFLINE_NAV_HTML, {
+              status: 200,
+              headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+            });
+          }
+        })()
+      );
       return;
     }
   }
