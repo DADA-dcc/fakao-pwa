@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="法考智练题目工坊批量模式：一行一个链接，自动抓取、结构化、相似度去重并导出批量题库 JSON。">
 <title>题目工坊 · 批量生成</title>
 <style>
   :root{--bg:#f6f7fb;--card:#fff;--line:#e5e7eb;--text:#1f2328;--muted:#64748b;--brand:#7c1d2b;--ok:#15803d;--err:#b91c1c;--warn:#b45309}
@@ -41,20 +42,20 @@
 <main>
   <section class="card">
     <h2>1. 输入</h2>
-    <label>链接列表（每行一个，http/https）</label>
+    <label for="urls">链接列表（每行一个，http/https）</label>
     <textarea id="urls" placeholder="https://zh.wikipedia.org/wiki/中华人民共和国民法典&#10;https://zh.wikipedia.org/wiki/中华人民共和国刑法"></textarea>
     <div class="row">
-      <div><label>科目（全部按此科目）</label>
+      <div><label for="subject">科目（全部按此科目）</label>
         <select id="subject">
           <option>民法</option><option>刑法</option><option>行政法</option><option>刑诉法</option><option>民诉法</option>
           <option>知识产权法</option><option>商经法</option><option>宪法</option><option>国际法</option><option>法理学</option>
           <option>法制史</option><option>司法制度与职业道德</option>
         </select>
       </div>
-      <div><label>题型</label><select id="type"><option>单选</option><option>多选</option></select></div>
-      <div><label>难度</label><select id="difficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
-      <div><label>每题间隔（秒，防限流）</label><input id="gap" type="number" min="3" max="60" value="7"></div>
-      <div><label>去重阈值（0.4-0.95，默认0.70）</label><input id="thr" type="number" min="0.4" max="0.95" step="0.05" value="0.70"></div>
+      <div><label for="type">题型</label><select id="type"><option>单选</option><option>多选</option></select></div>
+      <div><label for="difficulty">难度</label><select id="difficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
+      <div><label for="gap">每题间隔（秒，防限流）</label><input id="gap" type="number" min="3" max="60" value="7"></div>
+      <div><label for="thr">去重阈值（0.4-0.95，默认0.70）</label><input id="thr" type="number" min="0.4" max="0.95" step="0.05" value="0.70"></div>
     </div>
     <div class="actions">
       <button id="btnRun" class="primary">开始批量生成</button>

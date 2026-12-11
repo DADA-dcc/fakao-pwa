@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="法考智练题目工坊：粘贴网页链接或正文，AI 辅助生成题干、选项与法条解析，校验后导出题库 JSON。">
 <title>题目工坊 · 链接转题</title>
 <style>
   :root{--bg:#f6f7fb;--card:#fff;--line:#e5e7eb;--text:#1f2328;--muted:#64748b;--brand:#7c1d2b;--brand2:#b8860b;--ok:#15803d;--err:#b91c1c}
@@ -45,19 +46,19 @@
   <!-- 步骤 1 -->
   <section class="card">
     <h2><span class="step">1</span>材料来源</h2>
-    <label>网页链接（http/https）</label>
+    <label for="url">网页链接（http/https）</label>
     <input id="url" placeholder="https://zh.wikipedia.org/wiki/民法典">
     <div class="row">
-      <div><label>科目</label>
+      <div><label for="subject">科目</label>
         <select id="subject">
           <option>民法</option><option>刑法</option><option>行政法</option><option>刑诉法</option><option>民诉法</option>
           <option>知识产权法</option><option>商经法</option><option>宪法</option><option>国际法</option><option>法理学</option>
           <option>法制史</option><option>司法制度与职业道德</option>
         </select>
       </div>
-      <div><label>题型</label><select id="type"><option>单选</option><option>多选</option></select></div>
-      <div><label>年份（可空）</label><input id="year" type="number" min="1990" max="2100" placeholder="2024"></div>
-      <div><label>难度</label><select id="difficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
+      <div><label for="type">题型</label><select id="type"><option>单选</option><option>多选</option></select></div>
+      <div><label for="year">年份（可空）</label><input id="year" type="number" min="1990" max="2100" placeholder="2024"></div>
+      <div><label for="difficulty">难度</label><select id="difficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
     </div>
     <div class="actions">
       <button id="btnExtract" class="primary">① 抓取正文</button>
@@ -65,7 +66,7 @@
     </div>
     <div id="extractStatus" class="status"></div>
     <div id="manualWrap" class="hide">
-      <label>正文（Markdown / 纯文本，≤30000 字）</label>
+      <label for="manualText">正文（Markdown / 纯文本，≤30000 字）</label>
       <textarea id="manualText" placeholder="把网页正文粘贴到这里…"></textarea>
     </div>
   </section>
@@ -84,21 +85,21 @@
   <!-- 步骤 3 -->
   <section class="card hide" id="editorCard">
     <h2><span class="step">3</span>校对与编辑 <span class="badge" id="validBadge">待校验</span></h2>
-    <label>题干</label>
+    <label for="fQuestion">题干</label>
     <textarea id="fQuestion"></textarea>
     <label>选项（A-D，单选须 4 项）</label>
     <div class="opts" id="optWrap"></div>
     <div class="row">
-      <div><label>正确答案</label><input id="fAnswer" placeholder="A"></div>
-      <div><label>难度</label><select id="fDifficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
+      <div><label for="fAnswer">正确答案</label><input id="fAnswer" placeholder="A"></div>
+      <div><label for="fDifficulty">难度</label><select id="fDifficulty"><option>基础</option><option>进阶</option><option>挑战</option></select></div>
     </div>
-    <label>解析</label>
+    <label for="fAnalysis">解析</label>
     <textarea id="fAnalysis"></textarea>
     <div class="row">
-      <div><label>考点（point）</label><input id="fPoint"></div>
-      <div><label>法条（law）</label><input id="fLaw"></div>
+      <div><label for="fPoint">考点（point）</label><input id="fPoint"></div>
+      <div><label for="fLaw">法条（law）</label><input id="fLaw"></div>
     </div>
-    <label>命题陷阱（trap）</label>
+    <label for="fTrap">命题陷阱（trap）</label>
     <input id="fTrap">
     <div class="actions">
       <button id="btnRevalidate" class="ghost">校验</button>
@@ -222,7 +223,7 @@ function fillEditor(item) {
   ["A", "B", "C", "D"].forEach((k) => {
     const div = document.createElement("div");
     div.className = "opt";
-    div.innerHTML = `<b>${k}</b><input data-opt="${k}" value="${(item.options?.[k] || "").replace(/"/g, "&quot;")}">`;
+    div.innerHTML = `<b>${k}</b><input data-opt="${k}" aria-label="选项 ${k}" value="${(item.options?.[k] || "").replace(/"/g, "&quot;")}">`;
     wrap.appendChild(div);
   });
   validateAndRender();
