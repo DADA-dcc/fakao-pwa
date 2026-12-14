@@ -35,6 +35,8 @@
 //             外壳缓存键按 HTML 内容哈希自动切换（CACHE_VERSION 不变，题库缓存保留）。
 // 2026-12-10：二轮对比度补丁（难度药丸 / 半透明辅助小字 / 面板收起按钮）上线，
 //             同样以注释变更触发外壳刷新，CACHE_VERSION 与题库缓存均不变。
+// 2026-12-14：修复深色主题版本角标对比度（#verBadge 0.75→0.9），并补隐私政策直链；
+//             仅注释触发外壳刷新，CACHE_VERSION 与题库缓存不变。
 const CACHE_VERSION = 'fakao-v67';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;   // 兜底外壳键：无元数据记录时使用
 const DATA_CACHE = `${CACHE_VERSION}-data`;

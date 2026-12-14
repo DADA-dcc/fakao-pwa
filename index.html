@@ -85,6 +85,8 @@
     /* 辅助说明小字 0.7/0.75 透明叠加后不足 4.5 */
     .k-meta .opacity-70, .theme-muted .opacity-70,
     .theme-muted .opacity-75 { opacity: 1; }
+    /* 深色主题版本角标：白 72% 底 + 75% 整体透明叠在深色页面上，11px 文字仅 3.1:1 → 提到 0.9 */
+    html[data-theme="dark"] #verBadge { opacity: .9; }
   </style>
 
 <script src="./assets/inline-2.252a9274.js"></script>
@@ -842,6 +844,7 @@
       <a href="/question-studio/" class="block text-[11px] font-semibold theme-link underline">🧪 内容工坊：把网页链接转成题目 →</a>
       <a href="https://xs06.is-a.dev/space/" target="_blank" rel="noopener" class="block text-[11px] font-semibold theme-link underline">🛰 作者的空间站：小游戏 · 资料库 · AI 助手 →</a>
       <a href="/sources/" class="block text-[11px] font-semibold theme-link underline">📜 题库来源与权利声明（含侵权通知下架通道）→</a>
+      <a href="/privacy/" class="block text-[11px] font-semibold theme-link underline">🔒 隐私政策：本地存储与数据说明 →</a>
       <div class="space-y-1.5">
         <label for="frugalModeSelect" class="block text-xs font-semibold">省流量模式</label>
         <select id="frugalModeSelect" class="w-full px-3 py-2 rounded-lg theme-subtle border text-xs">
