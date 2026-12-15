@@ -39,6 +39,9 @@
 //             窄屏顶栏四个图标按钮补 aria-label（移动端 Lighthouse button-name 失败），
 //             aria-label 与可见文字保持一致（label-content-name-mismatch）；
 //             仅注释触发外壳刷新，CACHE_VERSION 与题库缓存不变。
+// 2026-12-15：独立页补 favicon/canonical/theme-color（消除 /favicon.ico 404），
+//             主站补齐 OG 图片尺寸与 twitter:image:alt，sitemap 纳入独立页；
+//             仅注释触发外壳刷新，CACHE_VERSION 与题库缓存不变。
 const CACHE_VERSION = 'fakao-v67';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;   // 兜底外壳键：无元数据记录时使用
 const DATA_CACHE = `${CACHE_VERSION}-data`;
